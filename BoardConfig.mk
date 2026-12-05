@@ -36,6 +36,8 @@ TARGET_KERNEL_CONFIG := violet_defconfig
 # Dolby
 -include vendor/oneplus/dolby/BoardConfigDolby.mk
 
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += vendor/oneplus/dolby/vintf/dolby_framework_compatibility_matrix.xml
+
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 0x04000000
 BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
