@@ -1,6 +1,5 @@
 #
 # Copyright (C) 2018-2024 The LineageOS Project
-# Copyright (C) 2020 The PixelExperience Project
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -10,17 +9,24 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 TARGET_SUPPORTS_OMX_SERVICE := false
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+# Evolution X flags (must be before device.mk and common_full_phone.mk)
+TARGET_USES_DOLBY := true
+WITH_GMS := true
+TARGET_USES_MINI_GAPPS := true
+TARGET_HAS_UDFPS := false
+TARGET_DISABLE_EPPE := true
+
 # Inherit from violet device
 $(call inherit-product, device/xiaomi/violet/device.mk)
 
-# Inherit some common PixelOS stuff.
-$(call inherit-product, vendor/custom/config/common_full_phone.mk)
+# Inherit Evolution X common config
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 TARGET_SCREEN_WIDTH := 1080
 TARGET_SUPPORTS_QUICK_TAP := false
 
 # Device identifier. This must come after all inclusions.
-PRODUCT_NAME := custom_violet
+PRODUCT_NAME := lineage_violet
 PRODUCT_DEVICE := violet
 PRODUCT_BRAND := xiaomi
 PRODUCT_MODEL := Redmi Note 7 Pro
@@ -33,3 +39,6 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     SystemName=violet
 
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
+
+# OTA packaging fix
+PRODUCT_SYSTEM_PROPERTIES += ro.build.product=violet
