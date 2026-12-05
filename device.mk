@@ -9,7 +9,7 @@
 $(call inherit-product, device/xiaomi/sm6150-common/sm6150.mk)
 
 # Inherit from Dolby
-$(call inherit-product-if-exists, vendor/oneplus/dolby/oplusdolby.mk)
+$(call inherit-product-if-exists, vendor/oneplus/dolby/dolby.mk)
 
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/xiaomi/violet/violet-vendor.mk)
