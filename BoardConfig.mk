@@ -67,16 +67,13 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Inherit from the proprietary version
 include vendor/xiaomi/violet/BoardConfigVendor.mk
 
-# Partition scheme: erofs for GMS builds, ext4 + reserved space for vanilla builds
-ifeq ($(WITH_GMS),true)
+# Partition scheme: keep erofs for both, but force a larger size for Vanilla to fit GApps
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
-else
-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 1073741824
-BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912
-BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 536870912
+
+ifeq ($(WITH_GMS),false)
+# Force a minimum size of 2.5GB for product and 1.5GB for system_ext on Vanilla
+BOARD_PRODUCTIMAGE_PARTITION_SIZE := 2684354560
+BOARD_SYSTEM_EXTIMAGE_PARTITION_SIZE := 1610612736
 endif
