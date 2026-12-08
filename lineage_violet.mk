@@ -7,7 +7,7 @@
 
 # MistOS maintainer and feature flags
 MISTOS_MAINTAINER := oggyXhappy
-WITH_GMS := true
+WITH_GMS := false
 TARGET_USES_MINI_GAPPS := true
 TARGET_ENABLE_BLUR := true
 TARGET_SUPPORTS_QUICK_TAP := true
