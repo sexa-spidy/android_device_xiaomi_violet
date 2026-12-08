@@ -6,4 +6,9 @@
 #
 
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/custom_violet.mk
+    $(LOCAL_DIR)/lineage_violet.mk
+
+COMMON_LUNCH_CHOICES := \
+    lineage_violet-cp2a-user \
+    lineage_violet-cp2a-userdebug \
+    lineage_violet-cp2a-eng
