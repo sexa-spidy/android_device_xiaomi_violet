@@ -68,17 +68,17 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Inherit from the proprietary version
 include vendor/xiaomi/violet/BoardConfigVendor.mk
 
-# Partition scheme: erofs for GMS builds, ext4 + reserved space for vanilla builds
+# Use erofs for system to compress it and save space
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+
 ifeq ($(WITH_GMS),true)
-# Compress everything for GMS so it fits in the 6.7GB super partition
-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
+    # GMS Build: Compress everything so Android 17 + Google Apps fits in 6.7GB
+    BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
+    BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 else
-# Vanilla Build: Use ext4 and reserve 1.5GB so MindTheGapps has space to flash
-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736
-BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912
+    # Vanilla Build: Use ext4 for product and reserve 1 GB so users can flash GApps
+    BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+    BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1073741824 # 1 GB reserved space
+    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 268435456 # 256 MB
 endif
