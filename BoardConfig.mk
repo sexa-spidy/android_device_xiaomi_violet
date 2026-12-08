@@ -68,13 +68,17 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Inherit from the proprietary version
 include vendor/xiaomi/violet/BoardConfigVendor.mk
 
-# Partition scheme: Use erofs for system to save space, ext4 for product to allow GApps flashing
+# Partition scheme: erofs for GMS builds, ext4 + reserved space for vanilla builds
+ifeq ($(WITH_GMS),true)
+# Compress everything for GMS so it fits in the 6.7GB super partition
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
+else
+# Vanilla Build: Use ext4 and reserve 1.5GB so MindTheGapps has space to flash
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-
-ifeq ($(WITH_GMS),false)
-# Reserve 1.5GB of empty space for GApps on Vanilla builds
 BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736
 BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912
 endif
