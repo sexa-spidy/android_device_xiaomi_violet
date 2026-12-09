@@ -76,9 +76,13 @@ ifeq ($(WITH_GMS),true)
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 else
-    # Vanilla Build: Use ext4 for product and reserve 1 GB so users can flash GApps
+    # Vanilla Build: Use ext4 for product and reserve 1.5 GB so users can flash GApps
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1073741824 # 1 GB reserved space
-    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 268435456 # 256 MB
+    
+    # 1.5 GB space for MindTheGapps (product partition)
+    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736 
+    
+    # 512 MB space for system_ext (safety margin)
+    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912 
 endif
