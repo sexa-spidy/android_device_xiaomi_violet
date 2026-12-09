@@ -76,16 +76,16 @@ ifeq ($(WITH_GMS),true)
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 else
-    # Vanilla Build: ext4 with explicit high inode count for GApps
+    # Vanilla Build: ext4 with fixed partition size so GApps fit without manual resize
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 
-    # 1.2 GB reserved on product (reduced from 1.5GB to free up inodes)
-    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1288490188
+    # CRITICAL: Force product partition to 1.5 GB (filesystem will be created at this full size)
+    BOARD_PRODUCTIMAGE_PARTITION_SIZE := 1610612736  # 1.5 GB
 
-    # 512 MB reserved on system_ext
-    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912
+    # System_ext can use reserved size (smaller)
+    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912  # 512 MB
 
-    # CRITICAL: Let build system auto-calculate inode count so MTG can install
+    # Let mke2fs calculate inode count automatically
     BOARD_PRODUCTIMAGE_EXTFS_INODE_COUNT := -1
 endif
