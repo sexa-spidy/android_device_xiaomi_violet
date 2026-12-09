@@ -7,7 +7,7 @@
 # Evolution X Build Flags
 # (Reference: https://wiki.evolution-x.org/build-flags)
 EVO_BUILD_TYPE := Unofficial
-WITH_GMS := true
+WITH_GMS := false
 TARGET_USES_MINI_GAPPS := true
 TARGET_HAS_UDFPS := false
 TARGET_ENABLE_BLUR := true
