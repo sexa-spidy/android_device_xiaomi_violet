@@ -76,13 +76,16 @@ ifeq ($(WITH_GMS),true)
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 else
-    # Vanilla Build: Use ext4 for product and reserve 1.5 GB so users can flash GApps
+    # Vanilla Build: ext4 with explicit high inode count for GApps
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-    
-    # 1.5 GB space for MindTheGapps (product partition)
-    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736 
-    
-    # 512 MB space for system_ext (safety margin)
-    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912 
+
+    # 1.2 GB reserved on product (reduced from 1.5GB to free up inodes)
+    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1288490188
+
+    # 512 MB reserved on system_ext
+    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912
+
+    # CRITICAL: Let build system auto-calculate inode count so MTG can install
+    BOARD_PRODUCTIMAGE_EXTFS_INODE_COUNT := -1
 endif
