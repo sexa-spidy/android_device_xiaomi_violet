@@ -1,17 +1,19 @@
-#
-# Copyright (C) 2018-2024 The LineageOS Project
+# # Copyright (C) 2018-2024 The LineageOS Project
 # Copyright (C) 2020 The PixelExperience Project
 #
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# MistOS maintainer and feature flags
-MISTOS_MAINTAINER := oggyXhappy
-WITH_GMS := false
+# Evolution X Build Flags
+# (Reference: https://wiki.evolution-x.org/build-flags)
+EVO_BUILD_TYPE := Unofficial
+WITH_GMS := true
 TARGET_USES_MINI_GAPPS := true
+TARGET_HAS_UDFPS := false
 TARGET_ENABLE_BLUR := true
 TARGET_SUPPORTS_QUICK_TAP := true
 BYPASS_CHARGE_SUPPORTED := true
+BUILD_BCR := true
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
@@ -21,10 +23,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Inherit from violet device
 $(call inherit-product, device/xiaomi/violet/device.mk)
 
-# Inherit some common Lineage stuff.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
-
-TARGET_SCREEN_WIDTH := 1080
+# Inherit common Evolution X stuff
+$(call inherit-product, vendor/evolution/config/common_full_phone.mk)
 
 # Device identifier. This must come after all inclusions.
 PRODUCT_NAME := lineage_violet
