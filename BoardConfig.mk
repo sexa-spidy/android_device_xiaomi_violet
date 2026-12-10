@@ -76,13 +76,16 @@ ifeq ($(WITH_GMS),true)
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 else
-    # Vanilla Build: Use ext4 for product and reserve 1.5 GB so users can flash GApps
+    # Vanilla Build: ext4 with fixed partition size so GApps fit without manual resize
     BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
     BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-    
-    # 1.5 GB space for MindTheGapps (product partition)
-    BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736 
-    
-    # 512 MB space for system_ext (safety margin)
-    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912 
+
+    # CRITICAL: Force product partition to 1.5 GB (filesystem will be created at this full size)
+    BOARD_PRODUCTIMAGE_PARTITION_SIZE := 1610612736  # 1.5 GB
+
+    # System_ext can use reserved size (smaller)
+    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912  # 512 MB
+
+    # Let mke2fs calculate inode count automatically
+    BOARD_PRODUCTIMAGE_EXTFS_INODE_COUNT := -1
 endif
