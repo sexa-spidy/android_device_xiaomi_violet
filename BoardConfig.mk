@@ -45,12 +45,13 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
 BOARD_SUPER_PARTITION_CUST_DEVICE_SIZE := 872415232
 BOARD_SUPER_PARTITION_SYSTEM_DEVICE_SIZE := 3758096384
 BOARD_SUPER_PARTITION_VENDOR_DEVICE_SIZE := 2147483648
+
+# Stock Super Partition (6.7GB)
 BOARD_SUPER_PARTITION_SIZE := 6777995264
+BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 6773800960 # (BOARD_SUPER_PARTITION_SIZE - 4MiB overhead)
 
 BOARD_SUPER_PARTITION_BLOCK_DEVICES := cust system vendor
 BOARD_SUPER_PARTITION_METADATA_DEVICE := system
-
-BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 6773800960 # (BOARD_SUPER_PARTITION_SIZE - 4194304) 4MiB overhead
 
 # Platform
 TARGET_BOARD_PLATFORM_GPU := qcom-adreno612
@@ -67,18 +68,24 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Inherit from the proprietary version
 include vendor/xiaomi/violet/BoardConfigVendor.mk
 
-# Partition scheme: erofs for GMS builds, ext4 + reserved space for vanilla builds
-ifeq ($(WITH_GMS),true)
+# Use erofs for system to compress it and save space
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
-else
-# Use erofs for system to save space, ext4 for product to allow GApps flashing
-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 
-# Reserve 1.5GB of empty space for GApps
-BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736
-BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912
+ifeq ($(WITH_GMS),true)
+    # GMS Build: Compress everything so Android 17 + Google Apps fits in 6.7GB
+    BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
+    BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
+else
+    # Vanilla Build: ext4 with fixed partition size so GApps fit without manual resize
+    BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+    BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+
+    # CRITICAL: Force product partition to 1.5 GB (filesystem will be created at this full size)
+    BOARD_PRODUCTIMAGE_PARTITION_SIZE := 1610612736  # 1.5 GB
+
+    # System_ext can use reserved size (smaller)
+    BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 536870912  # 512 MB
+
+    # Let mke2fs calculate inode count automatically
+    BOARD_PRODUCTIMAGE_EXTFS_INODE_COUNT := -1
 endif
